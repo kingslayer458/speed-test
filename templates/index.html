@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network Speed Test</title>
+  <style>
+    :root {
+      --bg-color: #f5f5f7;
+      --card-bg: #ffffff;
+      --text-main: #1d1d1f;
+      --text-secondary: #86868b;
+      --accent: #000000;
+      --border-radius: 24px;
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+      --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: var(--bg-color);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+
+    .card {
+      background: var(--card-bg);
+      padding: 40px;
+      border-radius: var(--border-radius);
+      width: 100%;
+      max-width: 380px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .card .subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .metric-box {
+      background: #fbfbfd;
+      border: 1px solid #e5e5e5;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+
+    .metric-icon {
+      width: 24px;
+      height: 24px;
+      margin-bottom: 8px;
+      stroke: var(--text-main);
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .metric-unit {
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: var(--transition);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button:hover {
+      background: #333;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      background: #e5e5e5;
+      color: #999;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
+    .spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    button:disabled .spinner {
+      display: block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Speed Test</h2>
+    <p class="subtitle">Check your network performance</p>
+
+    <div class="results-grid">
+      <div class="metric-box">
+        <svg class="metric-icon" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span class="metric-label">Download</span>
+        <span class="metric-value" id="download">--</span>
+        <span class="metric-unit">Mbps</span>
+      </div>
+
+      <div class="metric-box">
+        <svg class="metric-icon" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span class="metric-label">Upload</span>
+        <span class="metric-value" id="upload">--</span>
+        <span class="metric-unit">Mbps</span>
+      </div>
+
+      <div class="metric-box">
+        <svg class="metric-icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span class="metric-label">Latency</span>
+        <span class="metric-value" id="latency">--</span>
+        <span class="metric-unit">ms</span>
+      </div>
+
+      <div class="metric-box">
+        <svg class="metric-icon" viewBox="0 0 24 24">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+        </svg>
+        <span class="metric-label">Jitter</span>
+        <span class="metric-value" id="jitter">--</span>
+        <span class="metric-unit">ms</span>
+      </div>
+    </div>
+
+    <button onclick="runTest()" id="startBtn">
+      <span class="spinner"></span>
+      <span id="btnText">Start Test</span>
+    </button>
+  </div>
+
+  <script>
+    async function runTest() {
+      const btn = document.getElementById("startBtn");
+      const btnText = document.getElementById("btnText");
+      const values = ["download", "upload", "latency", "jitter"];
+      
+      btn.disabled = true;
+      btnText.innerText = "Measuring...";
+      values.forEach(id => document.getElementById(id).innerText = "--");
+
+      try {
+        const res = await fetch("/api/test");
+        if (!res.ok) throw new Error("Network error");
+        
+        const data = await res.json();
+        
+        document.getElementById("download").innerText = data.download;
+        document.getElementById("upload").innerText = data.upload;
+        document.getElementById("latency").innerText = data.latency;
+        document.getElementById("jitter").innerText = data.jitter;
+
+      } catch (error) {
+        console.error(error);
+        alert("Failed to connect to speed test server.");
+      } finally {
+        btn.disabled = false;
+        btnText.innerText = "Run Test Again";
+      }
+    }
+  </script>
+
+</body>
+</html>
